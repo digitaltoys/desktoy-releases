@@ -1,0 +1,39 @@
+name: 서명 확인 및 공개 배포
+on:
+  push:
+    branches: ['incoming/**']
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 서명과 버전 확인 후 공개
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=${GITHUB_REF_NAME#incoming/}
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git show origin/main:verify.mjs > "$RUNNER_TEMP/verify.mjs"
+          node "$RUNNER_TEMP/verify.mjs" "${tag#v}"
+          last=$(git tag -l 'v*' --sort=-v:refname | head -1)
+          if [[ -n "$last" && "$last" != "$tag" ]]; then
+            [[ "$(printf '%s\n' "$tag" "$last" | sort -V | tail -1)" == "$tag" ]]
+          fi
+          if ! git show-ref --quiet --verify "refs/tags/$tag"; then
+            gh release create "$tag" DeskToy-setup.exe latest.json --target main --title "DeskToy ${tag#v}" --notes '윈도우 x64용 설치 파일입니다.'
+          fi
+          base="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
+          for file in latest.json DeskToy-setup.exe; do
+            curl -fsSL --retry 4 --retry-all-errors "$base/$file" -o "$RUNNER_TEMP/$file"
+            cmp "$file" "$RUNNER_TEMP/$file"
+          done
+          git push origin --delete "$GITHUB_REF_NAME"
