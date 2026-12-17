@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="308" height="50" viewBox="0 0 308 50" role="img" aria-label="최신 버전 다운로드 · 윈도우 x64">
+  <rect width="308" height="50" rx="10" fill="#166534"/>
+  <path d="M26 14v15m-6-6 6 6 6-6M16 30v5h20v-5" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif" text-anchor="middle" fill="white">
+    <text x="120" y="31" font-size="16" font-weight="700">최신 버전 다운로드</text>
+    <path d="M199 13v24" stroke="#86bc98"/>
+    <text x="253" y="30" font-size="14">윈도우 x64</text>
+  </g>
+</svg>
